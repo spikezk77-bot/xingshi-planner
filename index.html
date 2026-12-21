@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="星时：把每天要做的事、今月目标和今年计划放在一起的本地计划软件。"
+    />
+    <meta name="theme-color" content="#061c52" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="星时" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <title>星时｜日、月与今年计划</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css?v=pwa-1" />
+    <script src="./app.js?v=pwa-1" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6 6.2 6.2M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"></path>
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3.2" y="5.2" width="17.6" height="15.3" rx="2.4"></rect>
+        <path d="M7.6 3.2v4M16.4 3.2v4M3.5 9.7h17"></path>
+        <path d="M8 13.3h.1M12 13.3h.1M16 13.3h.1M8 17h.1M12 17h.1"></path>
+      </symbol>
+      <symbol id="i-years" viewBox="0 0 24 24">
+        <path d="M4 18.8 8.4 12l3.5 3.6L16.2 9l3.8 9.8H4Z"></path>
+        <path d="M16.2 5.2v3.7M14.4 7h3.6"></path>
+      </symbol>
+      <symbol id="i-sticky" viewBox="0 0 24 24">
+        <path d="M5 3.8h14a1.2 1.2 0 0 1 1.2 1.2v9.2L14.4 20H5A1.2 1.2 0 0 1 3.8 18.8V5A1.2 1.2 0 0 1 5 3.8Z"></path>
+        <path d="M14.2 20v-4.5a1.2 1.2 0 0 1 1.2-1.2h5.1"></path>
+        <path d="M7.5 8h9M7.5 11.5h6"></path>
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"></path>
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path d="m14.5 6-6 6 6 6"></path>
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24">
+        <path d="m9.5 6 6 6-6 6"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.2 4.2L19 7"></path>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5"></circle>
+        <path d="M12 7.5V12l3.1 1.9"></path>
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M9.8 14.2 14.2 9.8"></path>
+        <path d="M7.3 16.7 5.8 18.2a3.5 3.5 0 0 1-5-5l3.1-3.1a3.5 3.5 0 0 1 5 0"></path>
+        <path d="m16.7 7.3 1.5-1.5a3.5 3.5 0 0 1 5 5l-3.1 3.1a3.5 3.5 0 0 1-5 0"></path>
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24">
+        <path d="M6 21V4.2M6 5c4-2.8 7.5 2.5 12 0v8.4c-4.5 2.5-8-2.8-12 0"></path>
+      </symbol>
+      <symbol id="i-more" viewBox="0 0 24 24">
+        <circle cx="5" cy="12" r="1.2"></circle>
+        <circle cx="12" cy="12" r="1.2"></circle>
+        <circle cx="19" cy="12" r="1.2"></circle>
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"></path>
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"></path>
+      </symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 20h16"></path>
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4.5 7h15M9 7V4.5h6V7M7 7l.8 13h8.4L17 7M10 11v5M14 11v5"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18"></path>
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 2.8c.7 5.1 3.2 7.7 8.2 8.4-5 .8-7.5 3.3-8.2 8.5-.7-5.2-3.2-7.7-8.2-8.5 5-.7 7.5-3.3 8.2-8.4Z"></path>
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="主导航">
+        <a class="brand" href="#today" data-view-link="today" aria-label="星时首页">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="brand__sun"></span>
+            <span class="brand__line"></span>
+          </span>
+          <span>
+            <strong>星时</strong>
+            <small>DAY · MONTH · YEAR</small>
+          </span>
+        </a>
+
+        <div class="sidebar__date" aria-live="polite">
+          <span id="sidebarDateDay">21</span>
+          <span>
+            <strong id="sidebarDateMonth">12月</strong>
+            <small id="sidebarDateWeekday">星期一</small>
+          </span>
+        </div>
+
+        <nav class="primary-nav" aria-label="计划视图">
+          <button class="nav-item is-active" type="button" data-view-link="today" aria-current="page">
+            <svg aria-hidden="true"><use href="#i-sun"></use></svg>
+            <span>今天</span>
+            <span class="nav-item__meta" id="navTodayCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view-link="month">
+            <svg aria-hidden="true"><use href="#i-calendar"></use></svg>
+            <span>今月</span>
+            <span class="nav-item__meta" id="navMonthCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view-link="years">
+            <svg aria-hidden="true"><use href="#i-years"></use></svg>
+            <span>今年</span>
+            <span class="nav-item__meta" id="navYearsCount">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar__foot">
+          <div class="local-note">
+            <span class="local-note__dot" aria-hidden="true"></span>
+            <span>
+              <strong>仅保存在此设备</strong>
+              <small>无需账号，也不会上传</small>
+            </span>
+          </div>
+          <button class="sidebar-settings sidebar-settings--sticky" type="button" data-show-sticky>
+            <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
+            <span>显示桌面便签</span>
+          </button>
+          <button class="sidebar-settings" type="button" data-open-prefs>
+            <svg aria-hidden="true"><use href="#i-settings"></use></svg>
+            <span>偏好与数据</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <div class="sky-stars" id="skyStars" aria-hidden="true"></div>
+        <header class="mobile-header">
+          <a class="brand brand--compact" href="#today" data-view-link="today" aria-label="星时首页">
+            <span class="brand__mark" aria-hidden="true">
+              <span class="brand__sun"></span>
+              <span class="brand__line"></span>
+            </span>
+            <strong>星时</strong>
+          </a>
+          <div class="mobile-header__actions">
+            <button class="icon-button" type="button" data-show-sticky aria-label="显示桌面便签">
+              <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
+            </button>
+            <button class="icon-button" type="button" data-open-prefs aria-label="打开偏好与数据">
+              <svg aria-hidden="true"><use href="#i-settings"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <main id="mainContent" tabindex="-1">
+          <!-- 今天 -->
+          <section class="view is-active" id="view-today" data-view-panel="today" aria-labelledby="todayTitle">
+            <header class="page-head">
+              <div>
+                <p class="eyebrow" id="todayEyebrow">12月21日 · 星期一</p>
+                <h1 id="todayTitle">把今天过清楚。</h1>
+                <p class="page-lead" id="todayLead">先写下真正重要的事，再开始一天。</p>
+              </div>
+              <div class="page-head__actions">
+                <button class="button button--primary" type="button" data-new-task>
+                  <svg aria-hidden="true"><use href="#i-plus"></use></svg>
+                  添加任务
+                </button>
+              </div>
+            </header>
+
+            <div class="today-layout">
+              <div class="today-main">
+                <section class="day-overview" aria-labelledby="dayPlanTitle">
+                  <div class="day-overview__head">
+                    <div>
+                      <p class="section-kicker">TODAY'S PLAN</p>
+                      <h2 id="dayPlanTitle">今天的清单</h2>
+                    </div>
+                    <div class="segmented" role="tablist" aria-label="筛选今天的任务" id="taskFilters">
+                      <button class="segmented__item is-active" type="button" role="tab" aria-selected="true" data-task-filter="all">全部</button>
+                      <button class="segmented__item" type="button" role="tab" aria-selected="false" data-task-filter="open">待完成</button>
+                      <button class="segmented__item" type="button" role="tab" aria-selected="false" data-task-filter="done">已完成</button>
+                    </div>
+                  </div>
+
+                  <form class="quick-add" id="quickAddForm" novalidate>
+                    <label class="sr-only" for="quickTaskInput">添加今天的任务</label>
+                    <span class="quick-add__plus" aria-hidden="true">
+                      <svg><use href="#i-plus"></use></svg>
+                    </span>
+                    <input
+                      id="quickTaskInput"
+                      name="quickTask"
+                      type="text"
+                      maxlength="80"
+                      autocomplete="off"
+                      placeholder="写下今天要做的一件事…"
+                    />
+                    <button class="quick-add__submit" type="submit">加入今天</button>
+                  </form>
+
+                  <div class="task-list" id="todayTaskList" aria-live="polite"></div>
+                </section>
+
+                <section class="daily-note" aria-labelledby="dailyNoteTitle">
+                  <div class="daily-note__head">
+                    <div>
+                      <p class="section-kicker">DAILY NOTE</p>
+                      <h2 id="dailyNoteTitle">今天记一笔</h2>
+                    </div>
+                    <span class="autosave" id="dailyNoteStatus">自动保存</span>
+                  </div>
+                  <label class="sr-only" for="dailyNoteInput">今天的记录</label>
+                  <textarea
+                    id="dailyNoteInput"
+                    rows="4"
+                    maxlength="600"
+                    placeholder="完成了什么、卡在哪里，或者明天想接着做什么…"
+                  ></textarea>
+                </section>
+              </div>
+
+              <aside class="today-rail" aria-label="今日概览">
+                <section class="progress-card" aria-labelledby="progressTitle">
+                  <div class="progress-card__top">
+                    <div>
+                      <p class="section-kicker section-kicker--light">DAY PROGRESS</p>
+                      <h2 id="progressTitle">今天的进度</h2>
+                    </div>
+                    <span class="priority-chip" id="todayPriorityChip" hidden>有重点</span>
+                  </div>
+                  <div class="progress-card__body">
+                    <div class="progress-ring" id="todayProgressRing" style="--progress: 0">
+                      <div>
+                        <strong id="todayProgressValue">0%</strong>
+                        <span>完成</span>
+                      </div>
+                    </div>
+                    <div class="progress-card__numbers">
+                      <div>
+                        <strong id="todayDoneCount">0</strong>
+                        <span>已完成</span>
+                      </div>
+                      <div>
+                        <strong id="todayOpenCount">0</strong>
+                        <span>待完成</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="next-focus" id="nextFocus"></div>
+                </section>
+
+                <section class="month-bridge" aria-labelledby="monthBridgeTitle">
+                  <div class="panel-heading">
+                    <div>
+                      <p class="section-kicker">THIS MONTH</p>
+                      <h2 id="monthBridgeTitle">今月正在推进</h2>
+                    </div>
+                    <button class="text-button" type="button" data-view-link="month">
+                      查看今月
+                      <svg aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                    </button>
+                  </div>
+                  <div id="todayMonthGoals" class="mini-goal-list"></div>
+                </section>
+              </aside>
+            </div>
+          </section>
+
+          <!-- 今月 -->
+          <section class="view" id="view-month" data-view-panel="month" aria-labelledby="monthTitle" hidden>
+            <header class="page-head">
+              <div>
+                <p class="eyebrow" id="monthEyebrow">今月计划</p>
+                <h1 id="monthTitle">2026年 12月</h1>
+                <p class="page-lead">把月度目标拆进日历，让每一天都知道为什么而忙。</p>
+              </div>
+              <div class="page-head__actions">
+                <div class="date-switcher" aria-label="切换月份">
+                  <button class="icon-button icon-button--quiet" type="button" data-month-step="-1" aria-label="上个月">
+                    <svg aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button class="date-switcher__today" type="button" data-month-now>今月</button>
+                  <button class="icon-button icon-button--quiet" type="button" data-month-step="1" aria-label="下个月">
+                    <svg aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+                <button class="button button--primary" type="button" data-new-month-goal>
+                  <svg aria-hidden="true"><use href="#i-plus"></use></svg>
+                  添加月度目标
+                </button>
+              </div>
+            </header>
+
+            <section class="month-intention" aria-labelledby="monthIntentionLabel">
+              <label id="monthIntentionLabel" for="monthIntentionInput">这个月，我想把精力放在</label>
+              <input id="monthIntentionInput" type="text" maxlength="70" placeholder="用一句话写下今月的主线…" />
+              <span id="monthIntentionMeta"></span>
+            </section>
+
+            <div class="month-layout">
+              <section class="calendar-panel" aria-labelledby="calendarTitle">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">CALENDAR</p>
+                    <h2 id="calendarTitle">月历</h2>
+                  </div>
+                  <div class="calendar-legend" aria-label="月历图例">
+                    <span><i class="legend-dot legend-dot--done"></i>全部完成</span>
+                    <span><i class="legend-dot legend-dot--open"></i>还有任务</span>
+                  </div>
+                </div>
+                <div class="calendar" id="monthCalendar"></div>
+              </section>
+
+              <section class="goals-panel" aria-labelledby="monthGoalsTitle">
+                <div class="panel-heading">
+                  <div>
+                    <p class="section-kicker">MONTHLY GOALS</p>
+                    <h2 id="monthGoalsTitle">月度目标</h2>
+                  </div>
+                  <span class="count-label" id="monthGoalCount">0 项</span>
+                </div>
+                <div class="goal-list" id="monthGoalList" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- 今年 -->
+          <section class="view" id="view-years" data-view-panel="years" aria-labelledby="yearsTitle" hidden>
+            <header class="page-head">
+              <div>
+                <p class="eyebrow" id="yearsEyebrow">今年计划</p>
+                <h1 id="yearsTitle">2026 — 2028</h1>
+                <p class="page-lead">写下今年真正想完成的事，再拆进每个月和每一天。</p>
+              </div>
+              <div class="page-head__actions">
+                <button class="button button--primary" type="button" data-new-year-goal>
+                  <svg aria-hidden="true"><use href="#i-plus"></use></svg>
+                  添加今年目标
+                </button>
+              </div>
+            </header>
+
+            <section class="vision-card" aria-labelledby="visionTitle">
+              <div class="vision-card__number" aria-hidden="true">今年</div>
+              <div class="vision-card__content">
+                <p class="section-kicker section-kicker--light">THIS YEAR'S THEME</p>
+                <h2 id="visionTitle">今年的主题</h2>
+                <label class="sr-only" for="visionInput">今年，我希望把时间用在什么地方</label>
+                <textarea
+                  id="visionInput"
+                  rows="3"
+                  maxlength="420"
+                  placeholder="用两三句话写下今年的主线：最想完成什么、想养成什么状态、准备放下什么…"
+                ></textarea>
+              </div>
+            </section>
+
+            <div class="year-roadmap" id="yearRoadmap"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <nav class="bottom-nav" aria-label="移动端主导航">
+      <button class="bottom-nav__item is-active" type="button" data-view-link="today" aria-current="page">
+        <svg aria-hidden="true"><use href="#i-sun"></use></svg>
+        <span>今天</span>
+      </button>
+      <button class="bottom-nav__item" type="button" data-view-link="month">
+        <svg aria-hidden="true"><use href="#i-calendar"></use></svg>
+        <span>今月</span>
+      </button>
+      <button class="bottom-nav__item" type="button" data-view-link="years">
+        <svg aria-hidden="true"><use href="#i-years"></use></svg>
+        <span>今年</span>
+      </button>
+      <button class="bottom-nav__item bottom-nav__item--add" type="button" data-mobile-add aria-label="添加内容">
+        <span><svg aria-hidden="true"><use href="#i-plus"></use></svg></span>
+        <span class="sr-only">添加内容</span>
+      </button>
+    </nav>
+
+    <!-- 任务对话框 -->
+    <dialog class="modal" id="taskDialog" aria-labelledby="taskDialogTitle">
+      <form class="modal__form" id="taskForm" novalidate>
+        <header class="modal__head">
+          <div>
+            <p class="section-kicker">TASK</p>
+            <h2 id="taskDialogTitle">添加任务</h2>
+          </div>
+          <button class="icon-button icon-button--quiet" type="button" data-close-dialog aria-label="关闭任务窗口">
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal__body">
+          <input type="hidden" name="id" />
+          <label class="field">
+            <span>任务内容</span>
+            <input name="title" type="text" maxlength="80" autocomplete="off" placeholder="例如：完成季度复盘初稿" required />
+            <small class="field__error" data-error-for="title"></small>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>日期</span>
+              <input name="date" type="date" required />
+              <small class="field__error" data-error-for="date"></small>
+            </label>
+            <label class="field">
+              <span>时间（可选）</span>
+              <input name="time" type="time" />
+            </label>
+          </div>
+          <fieldset class="field">
+            <legend>优先级</legend>
+            <div class="radio-cards">
+              <label>
+                <input type="radio" name="priority" value="normal" checked />
+                <span>
+                  <i class="priority-dot"></i>
+                  普通
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="priority" value="high" />
+                <span>
+                  <i class="priority-dot priority-dot--high"></i>
+                  重点
+                </span>
+              </label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span>关联目标（可选）</span>
+            <select name="goalLink">
+              <option value="">不关联目标</option>
+            </select>
+            <small class="field__hint">关联后，完成这项任务会自动推进对应目标的进度。</small>
+          </label>
+          <label class="field">
+            <span>备注（可选）</span>
+            <textarea name="note" rows="3" maxlength="300" placeholder="补充做法、地点或需要记住的信息…"></textarea>
+          </label>
+        </div>
+        <footer class="modal__foot">
+          <button class="button button--danger-text" type="button" id="deleteTaskButton" hidden>删除任务</button>
+          <span class="modal__spacer"></span>
+          <button class="button button--secondary" type="button" data-close-dialog>取消</button>
+          <button class="button button--primary" type="submit">保存任务</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- 月度目标对话框 -->
+    <dialog class="modal" id="monthGoalDialog" aria-labelledby="monthGoalDialogTitle">
+      <form class="modal__form" id="monthGoalForm" novalidate>
+        <header class="modal__head">
+          <div>
+            <p class="section-kicker">MONTHLY GOAL</p>
+            <h2 id="monthGoalDialogTitle">添加月度目标</h2>
+          </div>
+          <button class="icon-button icon-button--quiet" type="button" data-close-dialog aria-label="关闭月度目标窗口">
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal__body">
+          <input type="hidden" name="id" />
+          <input type="hidden" name="month" />
+          <label class="field">
+            <span>目标名称</span>
+            <input name="title" type="text" maxlength="60" autocomplete="off" placeholder="例如：建立每周三次的运动节奏" required />
+            <small class="field__error" data-error-for="title"></small>
+          </label>
+          <label class="field">
+            <span>完成标准（可选）</span>
+            <textarea name="note" rows="3" maxlength="260" placeholder="怎样才算做到？写下一个看得见的结果…"></textarea>
+          </label>
+          <label class="field">
+            <span>服务于哪项今年目标（可选）</span>
+            <select name="yearGoalId">
+              <option value="">独立月度目标</option>
+            </select>
+          </label>
+        </div>
+        <footer class="modal__foot">
+          <button class="button button--danger-text" type="button" id="deleteMonthGoalButton" hidden>删除目标</button>
+          <span class="modal__spacer"></span>
+          <button class="button button--secondary" type="button" data-close-dialog>取消</button>
+          <button class="button button--primary" type="submit">保存目标</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- 日期内容编辑窗口 -->
+    <dialog class="modal modal--day" id="dayDialog" aria-labelledby="dayDialogTitle">
+      <div class="day-editor">
+        <div class="month-day-detail" id="monthDayDetail" aria-live="polite"></div>
+      </div>
+    </dialog>
+
+    <!-- 今年目标对话框 -->
+    <dialog class="modal" id="yearGoalDialog" aria-labelledby="yearGoalDialogTitle">
+      <form class="modal__form" id="yearGoalForm" novalidate>
+        <header class="modal__head">
+          <div>
+            <p class="section-kicker">YEARLY GOAL</p>
+            <h2 id="yearGoalDialogTitle">添加今年目标</h2>
+          </div>
+          <button class="icon-button icon-button--quiet" type="button" data-close-dialog aria-label="关闭今年目标窗口">
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal__body">
+          <input type="hidden" name="id" />
+          <div class="field-row">
+            <label class="field">
+              <span>今年要完成的目标</span>
+              <input name="title" type="text" maxlength="60" autocomplete="off" placeholder="例如：完成职业方向转型" required />
+              <small class="field__error" data-error-for="title"></small>
+            </label>
+            <label class="field field--narrow">
+              <span>所属年份</span>
+              <select name="year" required></select>
+            </label>
+          </div>
+          <label class="field">
+            <span>为什么重要（可选）</span>
+            <textarea name="why" rows="3" maxlength="300" placeholder="写下它对你的意义，以及完成后会带来什么改变…"></textarea>
+          </label>
+          <label class="field">
+            <span>当前状态</span>
+            <select name="status">
+              <option value="planned">还在计划</option>
+              <option value="active">正在推进</option>
+              <option value="done">已经实现</option>
+            </select>
+          </label>
+        </div>
+        <footer class="modal__foot">
+          <button class="button button--danger-text" type="button" id="deleteYearGoalButton" hidden>删除目标</button>
+          <span class="modal__spacer"></span>
+          <button class="button button--secondary" type="button" data-close-dialog>取消</button>
+          <button class="button button--primary" type="submit">保存目标</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- 偏好与数据 -->
+    <dialog class="modal modal--wide" id="prefsDialog" aria-labelledby="prefsDialogTitle">
+      <div class="modal__form">
+        <header class="modal__head">
+          <div>
+            <p class="section-kicker">PREFERENCES & DATA</p>
+            <h2 id="prefsDialogTitle">偏好与数据</h2>
+          </div>
+          <button class="icon-button icon-button--quiet" type="button" data-close-dialog aria-label="关闭偏好与数据窗口">
+            <svg aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal__body">
+          <section class="prefs-section" aria-labelledby="profilePrefsTitle">
+            <h3 id="profilePrefsTitle">怎么称呼你</h3>
+            <label class="field">
+              <span>名字或昵称（可选）</span>
+              <input id="profileNameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="留空也可以" />
+            </label>
+          </section>
+          <section class="prefs-section" aria-labelledby="dataPrefsTitle">
+            <div class="prefs-section__head">
+              <div>
+                <h3 id="dataPrefsTitle">你的数据</h3>
+                <p id="dataSummary">还没有任何记录。</p>
+              </div>
+              <span class="local-badge">仅本机</span>
+            </div>
+            <div class="data-actions">
+              <button class="button button--secondary" type="button" id="exportButton">
+                <svg aria-hidden="true"><use href="#i-download"></use></svg>
+                导出备份
+              </button>
+              <button class="button button--secondary" type="button" id="importButton">
+                <svg aria-hidden="true"><use href="#i-upload"></use></svg>
+                导入备份
+              </button>
+              <input id="importInput" type="file" accept="application/json,.json" hidden />
+            </div>
+            <p class="prefs-note">所有内容只保存在当前浏览器。换电脑或清理浏览器数据前，请先导出 JSON 备份。</p>
+          </section>
+          <section class="prefs-section install-guide" id="pwaInstallGuide" hidden>
+            <h3>安装到 iPad 主屏幕</h3>
+            <p>在 Safari 中点击“分享”，选择“添加到主屏幕”。之后可以从主屏幕全屏打开，并在离线时继续使用。</p>
+          </section>
+          <section class="prefs-section prefs-section--danger" aria-labelledby="resetTitle">
+            <div>
+              <h3 id="resetTitle">重新开始</h3>
+              <p>清空任务、目标和记录，且无法在本机恢复。</p>
+            </div>
+            <button class="button button--danger-text" type="button" id="resetButton">
+              <svg aria-hidden="true"><use href="#i-trash"></use></svg>
+              清空全部数据
+            </button>
+          </section>
+        </div>
+        <footer class="modal__foot">
+          <span class="modal__spacer"></span>
+          <button class="button button--secondary" type="button" data-close-dialog>关闭</button>
+          <button class="button button--primary" type="button" id="savePrefsButton">保存偏好</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+      <div class="confirm-dialog__icon" aria-hidden="true">
+        <svg><use href="#i-trash"></use></svg>
+      </div>
+      <h2 id="confirmTitle">确认删除？</h2>
+      <p id="confirmMessage">这项操作无法撤销。</p>
+      <div class="confirm-dialog__actions">
+        <button class="button button--secondary" type="button" id="confirmCancel">再想想</button>
+        <button class="button button--danger" type="button" id="confirmOk">确认删除</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
