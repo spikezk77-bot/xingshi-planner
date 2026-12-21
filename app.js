@@ -43,6 +43,9 @@
     todayPriorityChip: $("#todayPriorityChip"),
     nextFocus: $("#nextFocus"),
     todayMonthGoals: $("#todayMonthGoals"),
+    inAppSticky: $("#inAppSticky"),
+    inAppStickyCount: $("#inAppStickyCount"),
+    inAppStickyTasks: $("#inAppStickyTasks"),
     monthTitle: $("#monthTitle"),
     monthEyebrow: $("#monthEyebrow"),
     monthIntentionInput: $("#monthIntentionInput"),
@@ -1217,12 +1220,96 @@
     `;
   }
 
+  function getTodayOpenTasksForSticky() {
+    const today = todayKey();
+    return state.tasks
+      .filter((task) => task.date === today && !task.done)
+      .sort((a, b) => {
+        const priorityA = a.priority === "high" ? 0 : 1;
+        const priorityB = b.priority === "high" ? 0 : 1;
+        if (priorityA !== priorityB) return priorityA - priorityB;
+        if (a.time && b.time && a.time !== b.time) return a.time.localeCompare(b.time);
+        if (a.time && !b.time) return -1;
+        if (!a.time && b.time) return 1;
+        return a.createdAt - b.createdAt;
+      });
+  }
+
+  function renderInAppSticky() {
+    if (!dom.inAppSticky) return;
+    const tasks = getTodayOpenTasksForSticky();
+    dom.inAppStickyCount.textContent = `${tasks.length} 项`;
+
+    if (tasks.length === 0) {
+      dom.inAppStickyTasks.innerHTML = `
+        <div class="in-app-sticky__empty">
+          <div class="in-app-sticky__empty-star" aria-hidden="true">✦</div>
+          <strong>今天的任务都完成了</strong>
+          <span>新任务会出现在这里，完成后就会消失</span>
+        </div>
+      `;
+      return;
+    }
+
+    dom.inAppStickyTasks.innerHTML = tasks
+      .map(
+        (task) => `
+          <article class="app-note-task" data-app-sticky-task="${escapeHtml(task.id)}">
+            <button class="app-note-check" type="button" data-app-sticky-complete="${escapeHtml(task.id)}" aria-label="完成：${escapeHtml(task.title)}">
+              ${icon("check")}
+            </button>
+            <div class="app-note-task__body">
+              <p class="app-note-task__title">${escapeHtml(task.title)}</p>
+              ${
+                task.time || task.priority === "high"
+                  ? `<div class="app-note-task__meta">
+                      ${task.time ? `<span>${icon("clock")}${escapeHtml(task.time)}</span>` : ""}
+                      ${task.priority === "high" ? `<span>${icon("flag")}重点</span>` : ""}
+                    </div>`
+                  : ""
+              }
+            </div>
+          </article>
+        `,
+      )
+      .join("");
+  }
+
+  function openInAppSticky({ updateHash = true } = {}) {
+    if (!dom.inAppSticky) return;
+    renderInAppSticky();
+    dom.inAppSticky.hidden = false;
+    document.body.classList.add("app-sticky-open");
+    if (updateHash) {
+      try {
+        history.replaceState(null, "", "#sticky");
+      } catch {
+        // 某些本地预览环境不允许改写地址，便签仍可正常打开。
+      }
+    }
+    window.setTimeout(() => $("[data-close-app-sticky]", dom.inAppSticky)?.focus(), 40);
+  }
+
+  function closeInAppSticky({ updateHash = true } = {}) {
+    if (!dom.inAppSticky) return;
+    dom.inAppSticky.hidden = true;
+    document.body.classList.remove("app-sticky-open");
+    if (updateHash) {
+      try {
+        history.replaceState(null, "", `#${currentView()}`);
+      } catch {
+        // 本地预览环境可忽略地址恢复。
+      }
+    }
+  }
+
   function renderAll() {
     renderSidebarDate();
     renderNavCounts();
     renderToday();
     renderMonth();
     renderYears();
+    renderInAppSticky();
     syncViewUI(currentView());
   }
 
@@ -1773,6 +1860,25 @@
         }
       }),
     );
+    $$("[data-open-app-sticky]").forEach((button) =>
+      button.addEventListener("click", () => openInAppSticky()),
+    );
+    dom.inAppSticky.addEventListener("click", (event) => {
+      if (event.target.closest("[data-close-app-sticky]")) {
+        closeInAppSticky();
+        return;
+      }
+      const button = event.target.closest("[data-app-sticky-complete]");
+      if (!button) return;
+      const row = button.closest(".app-note-task");
+      if (!row || row.classList.contains("is-leaving")) return;
+      const taskId = button.dataset.appStickyComplete;
+      row.classList.add("is-leaving");
+      window.setTimeout(() => toggleTask(taskId), 190);
+    });
+    dom.inAppSticky.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeInAppSticky();
+    });
     $$("[data-new-task]").forEach((button) => button.addEventListener("click", () => openTaskDialog()));
     $$("[data-new-month-goal]").forEach((button) =>
       button.addEventListener("click", () => openMonthGoalDialog()),
@@ -1982,6 +2088,22 @@
     dom.importInput.addEventListener("change", handleImportFile);
     $("#resetButton").addEventListener("click", requestReset);
 
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#sticky") {
+        openInAppSticky({ updateHash: false });
+      } else {
+        closeInAppSticky({ updateHash: false });
+      }
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key !== STORE_KEY || !event.newValue) return;
+      try {
+        state = normalizeState(JSON.parse(event.newValue));
+        renderAll();
+      } catch {
+        // 忽略其他页面写入的无效内容。
+      }
+    });
     window.addEventListener("beforeunload", saveState);
   }
 
@@ -2044,6 +2166,10 @@
       (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     const touchDevice = isIPad || navigator.maxTouchPoints > 1;
 
+    if (HAS_DESKTOP_BRIDGE) {
+      document.body.classList.add("desktop-native");
+    }
+
     if (!HAS_DESKTOP_BRIDGE && touchDevice) {
       document.body.classList.add("pwa-touch");
     }
@@ -2069,8 +2195,13 @@
     setupPwaExperience();
     const hashView = window.location.hash.replace("#", "");
     if (["today", "month", "years"].includes(hashView)) state.ui.view = hashView;
+    if (hashView === "sticky") {
+      state.ui.view = "today";
+      state.ui.selectedDate = todayKey();
+    }
     if (state.ui.view === "today") state.ui.selectedDate = todayKey();
     renderAll();
+    if (hashView === "sticky") openInAppSticky({ updateHash: false });
   }
 
   window.xingshiImport = (text) => prepareImportText(String(text ?? ""));

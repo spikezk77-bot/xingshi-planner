@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>星时 · 今日便签</title>
+    <link rel="stylesheet" href="./sticky.css?v=5" />
+    <script src="./sticky.js?v=5" defer></script>
+  </head>
+  <body>
+    <main class="note" id="note">
+      <span class="note__tape" aria-hidden="true"></span>
+      <header class="note__head">
+        <div class="note__heading">
+          <span class="note__heading-star" aria-hidden="true">✦</span>
+          <p class="note__kicker">星时 · 今日任务</p>
+        </div>
+        <div class="note__actions">
+          <span class="note__count" id="stickyCount">0 项</span>
+          <button class="note__close" id="stickyClose" type="button" aria-label="关闭桌面便签" title="关闭便签">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7 7 10 10M17 7 7 17"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section class="sticky-tasks" id="stickyTasks" aria-live="polite"></section>
+      <footer class="note__foot">
+        <span>做完就消失，没做完会一直留在这里</span>
+        <i aria-hidden="true">✦</i>
+      </footer>
+      <button class="note__resize" id="stickyResize" type="button" aria-label="拖动调整便签大小" title="拖动调整大小">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 7 7 19M19 13l-6 6"></path>
+        </svg>
+      </button>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#061c52" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="星时便签" />
+    <title>星时便签｜今日任务</title>
+    <link rel="icon" href="./icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest-sticky.webmanifest" />
+    <link rel="stylesheet" href="./sticky.css?v=5" />
+    <script src="./sticky.js?v=5" defer></script>
+  </head>
+  <body class="pwa-note-page">
+    <main class="note" id="note">
+      <span class="note__tape" aria-hidden="true"></span>
+      <header class="note__head">
+        <div class="note__heading">
+          <span class="note__heading-star" aria-hidden="true">✦</span>
+          <p class="note__kicker">星时 · 今日任务</p>
+        </div>
+        <div class="note__actions">
+          <span class="note__count" id="stickyCount">0 项</span>
+          <button class="note__close" id="stickyClose" type="button" aria-label="打开完整计划" title="打开完整计划">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m4.5 11 7.5-7 7.5 7M6.8 9.5V20h10.4V9.5"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section class="sticky-tasks" id="stickyTasks" aria-live="polite"></section>
+      <footer class="note__foot">
+        <span>做完就消失，没做完会一直留在这里</span>
+        <i aria-hidden="true">✦</i>
+      </footer>
+      <button class="note__resize" id="stickyResize" type="button" aria-label="调整便签大小" title="拖动调整大小">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 7 7 19M19 13l-6 6"></path>
+        </svg>
+      </button>
+    </main>
+  </body>
+</html>

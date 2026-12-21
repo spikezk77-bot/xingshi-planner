@@ -35,6 +35,12 @@
   ],
   "shortcuts": [
     {
+      "name": "今日便签",
+      "short_name": "今日便签",
+      "url": "./index.html#sticky",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "今天",
       "short_name": "今天",
       "url": "./index.html#today",

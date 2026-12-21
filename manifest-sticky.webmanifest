@@ -1,0 +1,35 @@
+{
+  "id": "./sticky-app",
+  "name": "星时便签｜今日任务",
+  "short_name": "星时便签",
+  "description": "只显示今天未完成任务的星时便签。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./sticky-app.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#061c52",
+  "theme_color": "#061c52",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
