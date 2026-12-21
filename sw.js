@@ -1,14 +1,14 @@
-const CACHE_NAME = "xingshi-pwa-v3";
+const CACHE_NAME = "xingshi-pwa-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=pwa-2",
-  "./app.js?v=pwa-2",
+  "./styles.css?v=pwa-5",
+  "./app.js?v=pwa-5",
   "./manifest.webmanifest",
   "./sticky-app.html",
   "./manifest-sticky.webmanifest",
   "./sticky.css?v=5",
-  "./sticky.js?v=5",
+  "./sticky.js?v=6",
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",

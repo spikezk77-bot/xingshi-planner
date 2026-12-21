@@ -224,6 +224,17 @@
       .catch((error) => console.warn("离线缓存注册失败。", error));
   }
 
+  if (!hasBridge) {
+    try {
+      if (localStorage.getItem("xingshi-sticky-display-mode") === "desktop-only") {
+        window.location.replace("./index.html#today");
+        return;
+      }
+    } catch {
+      // 无法读取设置时保持当前便签页面可用。
+    }
+  }
+
   currentState = normalizeState(readLocalState());
   render();
 })();

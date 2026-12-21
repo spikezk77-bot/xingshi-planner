@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>星时 · 今日便签</title>
     <link rel="stylesheet" href="./sticky.css?v=5" />
-    <script src="./sticky.js?v=5" defer></script>
+    <link rel="stylesheet" href="./sticky-mac.css?v=2" />
+    <script src="./sticky.js?v=6" defer></script>
+    <script src="./sticky-mac.js?v=2" defer></script>
   </head>
   <body>
     <main class="note" id="note">
@@ -16,12 +18,31 @@
           <p class="note__kicker">星时 · 今日任务</p>
         </div>
         <div class="note__actions">
+          <button class="note__palette-toggle" id="stickyPaletteToggle" type="button" aria-label="更改便签颜色" aria-expanded="false" title="更改颜色">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.2a8.8 8.8 0 1 0 0 17.6h1.2a1.9 1.9 0 0 0 0-3.8h-.8a1.7 1.7 0 0 1 0-3.4h3.2A5.2 5.2 0 0 0 20.8 8.4c0-2.9-3.9-5.2-8.8-5.2Z"></path>
+              <circle cx="7.8" cy="10.1" r=".9"></circle>
+              <circle cx="10.4" cy="6.9" r=".9"></circle>
+              <circle cx="14.4" cy="7.4" r=".9"></circle>
+            </svg>
+          </button>
+          <button class="note__add-task" id="stickyAddTask" type="button" aria-label="添加每日任务" title="添加每日任务">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          </button>
           <span class="note__count" id="stickyCount">0 项</span>
           <button class="note__close" id="stickyClose" type="button" aria-label="关闭桌面便签" title="关闭便签">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m7 7 10 10M17 7 7 17"></path>
             </svg>
           </button>
+          <div class="note__palette" id="stickyPalette" role="group" aria-label="便签颜色" hidden>
+            <button class="note__swatch note__swatch--blue" type="button" data-sticky-color="blue" aria-label="夜空蓝" title="夜空蓝"></button>
+            <button class="note__swatch note__swatch--amber" type="button" data-sticky-color="amber" aria-label="琥珀暖" title="琥珀暖"></button>
+            <button class="note__swatch note__swatch--silver" type="button" data-sticky-color="silver" aria-label="雾银" title="雾银"></button>
+            <button class="note__swatch note__swatch--mint" type="button" data-sticky-color="mint" aria-label="薄荷" title="薄荷"></button>
+            <button class="note__swatch note__swatch--coral" type="button" data-sticky-color="coral" aria-label="珊瑚" title="珊瑚"></button>
+            <button class="note__swatch note__swatch--cyan" type="button" data-sticky-color="cyan" aria-label="极光青" title="极光青"></button>
+          </div>
         </div>
       </header>
       <section class="sticky-tasks" id="stickyTasks" aria-live="polite"></section>
@@ -34,6 +55,38 @@
           <path d="M19 7 7 19M19 13l-6 6"></path>
         </svg>
       </button>
+      <div class="note__editor" id="stickyEditor" role="dialog" aria-labelledby="stickyEditorTitle" hidden>
+        <header class="note__editor-head">
+          <strong id="stickyEditorTitle">添加每日任务</strong>
+          <button type="button" data-editor-close aria-label="关闭任务编辑">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"></path></svg>
+          </button>
+        </header>
+        <label class="note__editor-field">
+          <span>任务内容</span>
+          <input id="stickyTaskTitle" type="text" maxlength="80" autocomplete="off" placeholder="写下今天要完成的事…" />
+        </label>
+        <div class="note__editor-row">
+          <label class="note__editor-field">
+            <span>时间（可选）</span>
+            <input id="stickyTaskTime" type="time" />
+          </label>
+          <label class="note__editor-field">
+            <span>优先级</span>
+            <select id="stickyTaskPriority">
+              <option value="normal">普通</option>
+              <option value="high">重点</option>
+            </select>
+          </label>
+        </div>
+        <p class="note__editor-error" id="stickyEditorError" role="alert"></p>
+        <footer class="note__editor-actions">
+          <button class="note__editor-delete" id="stickyTaskDelete" type="button" hidden>删除</button>
+          <span></span>
+          <button class="note__editor-cancel" type="button" data-editor-close>取消</button>
+          <button class="note__editor-save" id="stickyTaskSave" type="button">保存</button>
+        </footer>
+      </div>
     </main>
   </body>
 </html>

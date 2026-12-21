@@ -4,6 +4,7 @@
   const STORAGE_KEY = "xingshi-planner-release-1";
   const DEMO_MODE = new URLSearchParams(window.location.search).has("demo");
   const STORE_KEY = DEMO_MODE ? `${STORAGE_KEY}-demo-v2` : STORAGE_KEY;
+  const STICKY_MODE_KEY = "xingshi-sticky-display-mode";
   const HAS_DESKTOP_BRIDGE = Boolean(window.webkit?.messageHandlers?.xingshi);
   const WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
   const WEEKDAYS_SHORT = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -87,6 +88,7 @@
   let noteSaveTimer = null;
   let confirmCallback = null;
   let pendingImport = null;
+  let pwaTouchDevice = false;
 
   function uid(prefix) {
     const random =
@@ -1303,6 +1305,64 @@
     }
   }
 
+  function getSavedStickyMode() {
+    try {
+      const value = localStorage.getItem(STICKY_MODE_KEY);
+      return ["desktop-only", "everywhere"].includes(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function getStickyMode() {
+    const saved = getSavedStickyMode();
+    if (saved) return saved;
+    return pwaTouchDevice && !HAS_DESKTOP_BRIDGE ? "everywhere" : "desktop-only";
+  }
+
+  function applyStickyMode(mode, { autoOpen = false } = {}) {
+    const normalized = mode === "everywhere" ? "everywhere" : "desktop-only";
+    document.body.classList.toggle("sticky-mode-desktop-only", normalized === "desktop-only");
+    document.body.classList.toggle("sticky-mode-everywhere", normalized === "everywhere");
+
+    $$('input[name="stickyDisplayMode"]').forEach((input) => {
+      input.checked = input.value === normalized;
+    });
+    const hint = $("#stickyModeHint");
+    if (hint) {
+      hint.textContent =
+        normalized === "desktop-only"
+          ? "当前：仅固定在桌面。"
+          : "当前：桌面、软件和网页都会显示今日便签。";
+    }
+
+    if (normalized === "desktop-only") {
+      if (dom.inAppSticky && !dom.inAppSticky.hidden) {
+        closeInAppSticky();
+      }
+      return;
+    }
+
+    if (autoOpen) {
+      openInAppSticky();
+    }
+  }
+
+  function setStickyMode(mode) {
+    const normalized = mode === "everywhere" ? "everywhere" : "desktop-only";
+    try {
+      localStorage.setItem(STICKY_MODE_KEY, normalized);
+    } catch {
+      // 存储不可用时仍在当前会话内生效。
+    }
+    applyStickyMode(normalized, { autoOpen: normalized === "everywhere" });
+    showToast(
+      normalized === "desktop-only"
+        ? "便签已设为仅在桌面显示"
+        : "便签将在桌面、软件和网页中显示",
+    );
+  }
+
   function renderAll() {
     renderSidebarDate();
     renderNavCounts();
@@ -1851,6 +1911,11 @@
     });
 
     $$("[data-open-prefs]").forEach((button) => button.addEventListener("click", openPrefs));
+    $$('input[name="stickyDisplayMode"]').forEach((input) =>
+      input.addEventListener("change", () => {
+        if (input.checked) setStickyMode(input.value);
+      }),
+    );
     $$("[data-show-sticky]").forEach((button) =>
       button.addEventListener("click", () => {
         if (HAS_DESKTOP_BRIDGE) {
@@ -2096,6 +2161,12 @@
       }
     });
     window.addEventListener("storage", (event) => {
+      if (event.key === STICKY_MODE_KEY) {
+        applyStickyMode(event.newValue || getStickyMode(), {
+          autoOpen: event.newValue === "everywhere",
+        });
+        return;
+      }
       if (event.key !== STORE_KEY || !event.newValue) return;
       try {
         state = normalizeState(JSON.parse(event.newValue));
@@ -2165,6 +2236,7 @@
       /iPad/i.test(navigator.userAgent) ||
       (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     const touchDevice = isIPad || navigator.maxTouchPoints > 1;
+    pwaTouchDevice = touchDevice;
 
     if (HAS_DESKTOP_BRIDGE) {
       document.body.classList.add("desktop-native");
@@ -2173,6 +2245,8 @@
     if (!HAS_DESKTOP_BRIDGE && touchDevice) {
       document.body.classList.add("pwa-touch");
     }
+
+    applyStickyMode(getStickyMode());
 
     const installGuide = $("#pwaInstallGuide");
     if (installGuide && isIPad && !standalone) {
@@ -2201,7 +2275,13 @@
     }
     if (state.ui.view === "today") state.ui.selectedDate = todayKey();
     renderAll();
-    if (hashView === "sticky") openInAppSticky({ updateHash: false });
+    const savedStickyMode = getSavedStickyMode();
+    const stickyMode = getStickyMode();
+    if (stickyMode === "desktop-only") {
+      closeInAppSticky({ updateHash: hashView === "sticky" });
+    } else if (savedStickyMode === "everywhere" || hashView === "sticky") {
+      openInAppSticky({ updateHash: false });
+    }
   }
 
   window.xingshiImport = (text) => prepareImportText(String(text ?? ""));
@@ -2215,6 +2295,47 @@
     saveState();
     renderAll();
     showToast(`已完成：${task.title}`);
+  };
+  window.xingshiStickyUpsertTask = (payload) => {
+    const title = String(payload?.title ?? "")
+      .trim()
+      .slice(0, 80);
+    if (!title) return;
+    const taskId = String(payload?.taskId ?? "");
+    const time = /^\d{2}:\d{2}$/.test(String(payload?.time ?? "")) ? String(payload.time) : "";
+    const priority = payload?.priority === "high" ? "high" : "normal";
+    const existing = taskId ? state.tasks.find((task) => task.id === taskId) : null;
+    if (existing) {
+      existing.title = title;
+      existing.time = time;
+      existing.priority = priority;
+      showToast("每日任务已修改");
+    } else {
+      state.tasks.push({
+        id: uid("t"),
+        title,
+        date: todayKey(),
+        time,
+        priority,
+        note: "",
+        goalType: "",
+        goalId: "",
+        done: false,
+        createdAt: Date.now(),
+        completedAt: null,
+      });
+      showToast("已添加今日任务");
+    }
+    saveState();
+    renderAll();
+  };
+  window.xingshiStickyDeleteTask = (taskId) => {
+    const target = state.tasks.find((task) => task.id === taskId);
+    if (!target) return;
+    state.tasks = state.tasks.filter((task) => task.id !== taskId);
+    saveState();
+    renderAll();
+    showToast(`已删除：${target.title}`);
   };
 
   init();

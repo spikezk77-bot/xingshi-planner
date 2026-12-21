@@ -18,8 +18,8 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=pwa-2" />
-    <script src="./app.js?v=pwa-2" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=pwa-5" />
+    <script src="./app.js?v=pwa-5" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -621,6 +621,26 @@
               <span>名字或昵称（可选）</span>
               <input id="profileNameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="留空也可以" />
             </label>
+          </section>
+          <section class="prefs-section" aria-labelledby="stickyModeTitle">
+            <h3 id="stickyModeTitle">便签显示方式</h3>
+            <div class="sticky-mode-options" role="radiogroup" aria-labelledby="stickyModeTitle">
+              <label>
+                <input type="radio" name="stickyDisplayMode" value="desktop-only" />
+                <span>
+                  <strong>仅固定在桌面</strong>
+                  <small>只在 Mac 桌面显示悬浮便签，软件和网页内不自动展示。</small>
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="stickyDisplayMode" value="everywhere" />
+                <span>
+                  <strong>桌面 + 软件和网页</strong>
+                  <small>保留桌面便签，同时每次打开软件或网页都显示今日便签。</small>
+                </span>
+              </label>
+            </div>
+            <p class="prefs-note" id="stickyModeHint">当前：仅固定在桌面。</p>
           </section>
           <section class="prefs-section" aria-labelledby="dataPrefsTitle">
             <div class="prefs-section__head">
