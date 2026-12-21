@@ -18,8 +18,8 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=pwa-5" />
-    <script src="./app.js?v=pwa-5" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=pwa-6" />
+    <script src="./app.js?v=pwa-6" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -147,10 +147,6 @@
             <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
             <span>显示桌面便签</span>
           </button>
-          <button class="sidebar-settings sidebar-settings--app-sticky" type="button" data-open-app-sticky>
-            <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
-            <span>应用内便签</span>
-          </button>
           <button class="sidebar-settings" type="button" data-open-prefs>
             <svg aria-hidden="true"><use href="#i-settings"></use></svg>
             <span>偏好与数据</span>
@@ -169,9 +165,6 @@
             <strong>星时</strong>
           </a>
           <div class="mobile-header__actions">
-            <button class="icon-button" type="button" data-open-app-sticky aria-label="打开今日便签">
-              <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
-            </button>
             <button class="icon-button" type="button" data-show-sticky aria-label="显示桌面便签">
               <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
             </button>
@@ -191,10 +184,6 @@
                 <p class="page-lead" id="todayLead">先写下真正重要的事，再开始一天。</p>
               </div>
               <div class="page-head__actions">
-                <button class="button button--secondary" type="button" data-open-app-sticky>
-                  <svg aria-hidden="true"><use href="#i-sticky"></use></svg>
-                  今日便签
-                </button>
                 <button class="button button--primary" type="button" data-new-task>
                   <svg aria-hidden="true"><use href="#i-plus"></use></svg>
                   添加任务
@@ -396,28 +385,6 @@
         </main>
       </div>
     </div>
-
-    <section class="in-app-sticky" id="inAppSticky" hidden aria-labelledby="inAppStickyTitle">
-      <div class="in-app-sticky__note">
-        <header class="in-app-sticky__head">
-          <div>
-            <p class="in-app-sticky__kicker">星时 · 今日任务</p>
-            <h1 id="inAppStickyTitle">今日便签</h1>
-          </div>
-          <div class="in-app-sticky__head-actions">
-            <span class="in-app-sticky__count" id="inAppStickyCount">0 项</span>
-            <button class="in-app-sticky__close" type="button" data-close-app-sticky aria-label="关闭今日便签">
-              <svg aria-hidden="true"><use href="#i-close"></use></svg>
-            </button>
-          </div>
-        </header>
-        <div class="in-app-sticky__tasks" id="inAppStickyTasks" aria-live="polite"></div>
-        <footer class="in-app-sticky__foot">
-          <span>做完就消失，没做完会一直留在这里</span>
-          <button type="button" data-close-app-sticky>返回完整计划</button>
-        </footer>
-      </div>
-    </section>
 
     <nav class="bottom-nav" aria-label="移动端主导航">
       <button class="bottom-nav__item is-active" type="button" data-view-link="today" aria-current="page">
@@ -621,26 +588,6 @@
               <span>名字或昵称（可选）</span>
               <input id="profileNameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="留空也可以" />
             </label>
-          </section>
-          <section class="prefs-section" aria-labelledby="stickyModeTitle">
-            <h3 id="stickyModeTitle">便签显示方式</h3>
-            <div class="sticky-mode-options" role="radiogroup" aria-labelledby="stickyModeTitle">
-              <label>
-                <input type="radio" name="stickyDisplayMode" value="desktop-only" />
-                <span>
-                  <strong>仅固定在桌面</strong>
-                  <small>只在 Mac 桌面显示悬浮便签，软件和网页内不自动展示。</small>
-                </span>
-              </label>
-              <label>
-                <input type="radio" name="stickyDisplayMode" value="everywhere" />
-                <span>
-                  <strong>桌面 + 软件和网页</strong>
-                  <small>保留桌面便签，同时每次打开软件或网页都显示今日便签。</small>
-                </span>
-              </label>
-            </div>
-            <p class="prefs-note" id="stickyModeHint">当前：仅固定在桌面。</p>
           </section>
           <section class="prefs-section" aria-labelledby="dataPrefsTitle">
             <div class="prefs-section__head">

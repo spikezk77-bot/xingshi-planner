@@ -2240,13 +2240,19 @@
 
     if (HAS_DESKTOP_BRIDGE) {
       document.body.classList.add("desktop-native");
+      document.body.classList.remove("sticky-mode-everywhere", "app-sticky-open");
+      document.body.classList.add("sticky-mode-desktop-only");
+      $$("[data-open-app-sticky]").forEach((node) => node.remove());
+      $("[data-sticky-mode-setting]")?.remove();
+      dom.inAppSticky?.remove();
+      dom.inAppSticky = null;
+    } else {
+      applyStickyMode(getStickyMode());
     }
 
     if (!HAS_DESKTOP_BRIDGE && touchDevice) {
       document.body.classList.add("pwa-touch");
     }
-
-    applyStickyMode(getStickyMode());
 
     const installGuide = $("#pwaInstallGuide");
     if (installGuide && isIPad && !standalone) {
@@ -2275,12 +2281,14 @@
     }
     if (state.ui.view === "today") state.ui.selectedDate = todayKey();
     renderAll();
-    const savedStickyMode = getSavedStickyMode();
-    const stickyMode = getStickyMode();
-    if (stickyMode === "desktop-only") {
-      closeInAppSticky({ updateHash: hashView === "sticky" });
-    } else if (savedStickyMode === "everywhere" || hashView === "sticky") {
-      openInAppSticky({ updateHash: false });
+    if (!HAS_DESKTOP_BRIDGE) {
+      const savedStickyMode = getSavedStickyMode();
+      const stickyMode = getStickyMode();
+      if (stickyMode === "desktop-only") {
+        closeInAppSticky({ updateHash: hashView === "sticky" });
+      } else if (savedStickyMode === "everywhere" || hashView === "sticky") {
+        openInAppSticky({ updateHash: false });
+      }
     }
   }
 
